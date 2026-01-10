@@ -10,12 +10,8 @@ class JalurMasuk extends Model
     use HasFactory;
 
     // WAJIB: Karena nama tabel di database singular (jalur_masuk)
-    protected $table = 'jalur_masuk';
-
-    protected $fillable = [
-        'nama_jalur',
-        'keterangan'
-    ];
+   protected $table = 'jalur_masuks'; 
+    protected $fillable = ['nama_jalur', 'keterangan'];
 
     // Relasi ke Pendaftar (Satu jalur punya banyak pendaftar)
     public function pendaftars()

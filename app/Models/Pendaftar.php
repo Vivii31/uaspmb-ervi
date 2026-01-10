@@ -2,38 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Pendaftar extends Model
 {
-    use HasFactory;
-
-    // WAJIB: Karena nama tabel di database singular (pendaftar)
-    protected $table = 'pendaftar';
+    // Tambahkan baris ini biar Laravel gak nebak-nebak lagi
+    protected $table = 'pendaftars'; 
 
     protected $fillable = [
-        'user_id',
-        'no_pendaftaran',
-        'nik',
-        'tempat_lahir',
-        'tanggal_lahir',
-        'asal_sekolah',
-        'nilai_rata_un',
-        'jalur_id',
-        'status_verifikasi',
-        'foto'
+        'user_id', 'jalur_id', 'no_pendaftaran', 'nik', 
+        'asal_sekolah', 'nilai_rata_un', 'foto', 'status_verifikasi'
     ];
 
-    // Relasi ke akun User (Satu pendaftar punya satu akun login)
+    // Relasi ke User
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
-    // Relasi ke Jalur Masuk (Satu pendaftar memilih satu jalur)
+    // Relasi ke Jalur
     public function jalur()
     {
         return $this->belongsTo(JalurMasuk::class, 'jalur_id');
     }
+
 }
