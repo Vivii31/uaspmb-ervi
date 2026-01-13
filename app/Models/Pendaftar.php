@@ -10,8 +10,11 @@ class Pendaftar extends Model
     protected $table = 'pendaftars'; 
 
     protected $fillable = [
-        'user_id', 'jalur_id', 'no_pendaftaran', 'nik', 
-        'asal_sekolah', 'nilai_rata_un', 'foto', 'status_verifikasi'
+         'user_id','jalur_id','no_pendaftaran','nik',
+    'asal_sekolah','prodi',
+    'foto','ijazah',
+    'status_verifikasi',
+    'nilai_rata_un',
     ];
 
     // Relasi ke User

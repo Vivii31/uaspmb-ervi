@@ -1,52 +1,67 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PendaftarController;
 use App\Http\Controllers\DashboardController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\JalurMasukController;
 
-
-// 1. Halaman Depan
+// HALAMAN DEPAN
 Route::get('/', function () {
     return view('welcome');
 });
 
-// 2. Rute Khusus User yang Sudah Login (Auth)
+// ROUTE LOGIN / REGISTER DLL
+require __DIR__.'/auth.php';
+
+// ROUTE KHUSUS USER LOGIN
 Route::middleware('auth')->group(function () {
-    
-    // Dashboard Utama (Sekarang dikontrol oleh DashboardController)
+
+    // DASHBOARD (auto admin/peserta di DashboardController)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Profile User
+    // PROFILE
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Fitur Pendaftaran (Untuk Peserta)
+    // =========================
+    // PESERTA (PMB)
+    // =========================
     Route::get('/daftar-pmb', [PendaftarController::class, 'create'])->name('pendaftar.create');
     Route::post('/daftar-pmb', [PendaftarController::class, 'store'])->name('pendaftar.store');
-    Route::get('/download-kartu', [PendaftarController::class, 'downloadKartu'])->name('pendaftar.download');
 
-    // 3. Rute Khusus ADMIN (Hanya yang punya role admin)
-    Route::middleware(['role:admin'])->group(function () {
-        Route::get('/admin/pendaftar', [PendaftarController::class, 'index'])->name('admin.pendaftar.index');
-      Route::post('/admin/pendaftar/verifikasi/{id}', [PendaftarController::class, 'verifikasi'])->name('admin.pendaftar.verifikasi');
-        Route::get('/pendaftar/cetak-kartu/{id}', [PendaftarController::class, 'cetakKartu'])->name('admin.pendaftar.cetak');
-        Route::get('/admin/pendaftar/cetak/{id}', [PendaftarController::class, 'cetakKartu'])->name('admin.pendaftar.cetak');
-        // ... rute pendaftar yang sudah ada ...
-    
-    Route::get('/admin/jalur', [JalurMasukController::class, 'index'])->name('admin.jalur.index');
-    Route::post('/admin/jalur', [JalurMasukController::class, 'store'])->name('admin.jalur.store');
-    Route::delete('/admin/jalur/{id}', [JalurMasukController::class, 'destroy'])->name('admin.jalur.destroy');
-    Route::get('/admin/pendaftar/export', [PendaftarController::class, 'exportExcel'])->name('admin.pendaftar.export');
+    // Download Kartu Registrasi (peserta)
+    Route::get('/pendaftar/download-kartu', [PendaftarController::class, 'downloadKartu'])->name('pendaftar.download');
+
+    // Download SK Kelulusan (peserta)
+    Route::get('/pendaftar/download-sk', [PendaftarController::class, 'cetakSK'])->name('pendaftar.download_sk');
+
+
+    // =========================
+    // ADMIN
+    // =========================
+    Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+
+        // DATA SISWA (pendaftar)
+        Route::get('/pendaftar', [PendaftarController::class, 'index'])->name('pendaftar.index');
+
+        // DETAIL SISWA (untuk validasi)
+        Route::get('/pendaftar/{id}', [PendaftarController::class, 'show'])->name('pendaftar.show');
+
+        // UPDATE STATUS (Pending/Lulus/Tidak Lulus)
+        Route::patch('/pendaftar/{id}/status', [PendaftarController::class, 'updateStatus'])->name('pendaftar.status');
+
+        // CETAK KARTU (admin, by id)
+        Route::get('/pendaftar/{id}/cetak-kartu', [PendaftarController::class, 'cetakKartu'])->name('pendaftar.cetak');
+
+        // EXPORT DATA
+        Route::get('/pendaftar/export', [PendaftarController::class, 'exportExcel'])->name('pendaftar.export');
+
+        // JALUR MASUK (CRUD sederhana)
+        Route::get('/jalur', [JalurMasukController::class, 'index'])->name('jalur.index');
+        Route::post('/jalur', [JalurMasukController::class, 'store'])->name('jalur.store');
+        Route::delete('/jalur/{id}', [JalurMasukController::class, 'destroy'])->name('jalur.destroy');
     });
-   
-
-    // Tambahkan di dalam group middleware auth
-Route::get('/pendaftar/download-sk', [PendaftarController::class, 'cetakSK'])->name('pendaftar.download_sk');
- Route::get('/pendaftaran/download-kartu', [PendaftarController::class, 'downloadKartu'])->name('pendaftar.download');
 
 });
-
-require __DIR__.'/auth.php';

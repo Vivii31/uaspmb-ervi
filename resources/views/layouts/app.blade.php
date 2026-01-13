@@ -1,154 +1,221 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'PMB PRO') }}</title>
+    <title>{{ config('app.name', 'PMB PRO') }}</title>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <style>
-    /* Custom Toastr biar matching sama tema Indigo Amang */
-    #toast-container > .toast-success { background-color: #4f46e5; }
-    #toast-container > .toast-error { background-color: #ef4444; }
-</style>
-<script>
-    $(document).ready(function() {
-        // Setting Toastr
-        toastr.options = {
-            "closeButton": true,
-            "progressBar": true,
-            "positionClass": "toast-top-right",
-            "timeOut": "3000",
-        };
+    {{-- Font --}}
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
-        // Tangkap Flash Message dari Laravel
-        @if(session('success'))
-            toastr.success("{{ session('success') }}", "BERHASIL!");
-        @endif
+    {{-- Vendor CSS --}}
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
-        @if(session('error'))
-            toastr.error("{{ session('error') }}", "WADUH!");
-        @endif
-        
-        @if(session('info'))
-            toastr.info("{{ session('info') }}", "INFO");
-        @endif
-    });
-</script>
+    {{-- Vite --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    {{-- Page styles --}}
+    @stack('styles')
+
     <style>
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4f46e5 !important; color: white !important; border-radius: 12px; border: none; }
-    table.dataTable.no-footer { border-bottom: 1px solid #f1f5f9 !important; }
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* smooth content entrance */
+        .fade-in { animation: fadeIn .4s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* toastr color match */
+        #toast-container > .toast-success { background-color: #059669; }
+        #toast-container > .toast-error   { background-color: #ef4444; }
+        #toast-container > .toast-info    { background-color: #0ea5e9; }
+        #toast-container > .toast-warning { background-color: #f59e0b; }
+
+        /* POSISI TENGAH ATAS */
+#toast-container.toast-top-center {
+    top: 24px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+}
+
+/* CARD TOAST */
+#toast-container > div {
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    padding: 18px 22px;
+    border-radius: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px -40px rgba(16,185,129,.55);
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* SUCCESS */
+.toast-success {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: white;
+}
+
+/* INFO */
+.toast-info {
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    color: white;
+}
+
+/* ERROR */
+.toast-error {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: white;
+}
+
+/* TITLE */
+.toast-title {
+    font-size: 11px;
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+/* MESSAGE */
+.toast-message {
+    font-size: 10px;
+    opacity: .95;
+}
+
+/* PROGRESS BAR */
+.toast-progress {
+    background-color: rgba(255,255,255,.85);
+    height: 4px;
+    border-radius: 99px;
+}
     </style>
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+</head>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+<body class="font-sans antialiased bg-gradient-to-br from-emerald-50 via-white to-emerald-50" x-data="{ isSidebarOpen:false }">
 
-        <style>
-            @media (min-width: 1024px) {
-                .main-content {
-                    padding-left: 20rem; 
-                }
-            }
-            
-            ::-webkit-scrollbar { width: 5px; }
-            ::-webkit-scrollbar-track { background: transparent; }
-            ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-            ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+<div class="min-h-screen relative">
 
-            /* Animasi masuk buat konten biar smooth */
-            .fade-in {
-                animation: fadeIn 0.5s ease-in-out;
-            }
-            @keyframes fadeIn {
-                from { opacity: 0; transform: translateY(10px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-        </style>
-    </head>
-    <body class="font-sans antialiased bg-[#f8fafc]" x-data="{ isSidebarOpen: false }">
-        <div class="min-h-screen relative">
-            
-            <div :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" 
-                 class="transition-transform duration-300 fixed inset-y-0 left-0 z-50">
-                @include('layouts.sidebar')
-            </div>
+    {{-- Sidebar (desktop + slide mobile) --}}
+    <div
+        :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+        class="fixed inset-y-0 left-0 z-50 w-[18rem] lg:w-[19rem] transition-transform duration-300"
+    >
+        @include('layouts.sidebar')
+    </div>
 
-            <div x-show="isSidebarOpen" 
-                 @click="isSidebarOpen = false" 
-                 class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden"
-                 x-transition:enter="transition opacity-100 ease-out duration-300"
-                 x-transition:leave="transition opacity-0 ease-in duration-200">
-            </div>
+    {{-- Overlay (mobile) --}}
+    <div
+        x-show="isSidebarOpen"
+        @click="isSidebarOpen=false"
+        class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"
+        x-transition.opacity
+    ></div>
 
-            <main class="main-content min-h-screen transition-all duration-500">
-                <div class="lg:hidden p-4 bg-white/80 backdrop-blur-md sticky top-0 z-30 shadow-sm flex justify-between items-center mb-2">
-                    <span class="font-black text-indigo-600 tracking-tighter italic text-xl">PMB PRO</span>
-                    <button @click="isSidebarOpen = !isSidebarOpen" class="p-2 bg-slate-100 rounded-2xl text-slate-600 hover:bg-indigo-600 hover:text-white transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path x-show="!isSidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-                            <path x-show="isSidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+    {{-- Main wrapper --}}
+    <div class="lg:pl-[19rem]">
+        {{-- Topbar (mobile) --}}
+        <div class="lg:hidden sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-emerald-100">
+            <div class="px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                         </svg>
-                    </button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.25em] text-emerald-600">PMB</p>
+                        <p class="text-xs font-extrabold text-slate-900 tracking-tight">Portal Pendaftaran</p>
+                    </div>
                 </div>
 
-                <div class="p-4 md:p-10 fade-in">
-                    {{ $slot }}
-                </div>
-            </main>
+                <button
+                    @click="isSidebarOpen = !isSidebarOpen"
+                    class="p-2 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white transition-all"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!isSidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
+                        <path x-show="isSidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        {{-- Content --}}
+        <main class="px-4 md:px-10 py-6 md:py-10 fade-in">
+            {{ $slot }}
+        </main>
+    </div>
+</div>
 
-        <script>
-            // Alert Toast Style (Biar gak kegedean buat error kecil)
-            const Toast = Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
-            });
+{{-- ================== SCRIPTS (URUTAN BENAR) ================== --}}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 
-            @if(session('success'))
-                Swal.fire({
-                    title: 'BERHASIL!',
-                    text: "{{ session('success') }}",
-                    icon: 'success',
-                    confirmButtonText: 'OKE MANG!',
-                    confirmButtonColor: '#4f46e5',
-                    customClass: { popup: 'rounded-[2rem]', confirmButton: 'rounded-xl px-10 py-3 font-black uppercase text-xs' }
-                });
-            @endif
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-            @if(session('info'))
-                Swal.fire({
-                    title: 'WADUH!',
-                    text: "{{ session('info') }}",
-                    icon: 'info',
-                    confirmButtonText: 'PAHAM MANG!',
-                    confirmButtonColor: '#f59e0b',
-                    customClass: { popup: 'rounded-[2rem]', confirmButton: 'rounded-xl px-10 py-3 font-black uppercase text-xs' }
-                });
-            @endif
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-            // Tambahan: Notifikasi Error Validasi
-            @if($errors->any())
-                Swal.fire({
-                    title: 'ERROR!',
-                    text: "Ada data yang belum beres, Mang. Cek lagi ya!",
-                    icon: 'error',
-                    confirmButtonText: 'SIAP!',
-                    confirmButtonColor: '#ef4444',
-                    customClass: { popup: 'rounded-[2rem]', confirmButton: 'rounded-xl px-10 py-3 font-black uppercase text-xs' }
-                });
-            @endif
-        </script>
-        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-        <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    </body>
+<script>
+    // Toastr config
+    toastr.options = {
+    closeButton: true,
+    progressBar: true,
+    positionClass: "toast-top-center",
+    timeOut: 3500,
+    extendedTimeOut: 1500,
+    showDuration: 300,
+    hideDuration: 300,
+    showMethod: "fadeIn",
+    hideMethod: "fadeOut",
+    preventDuplicates: true,
+    newestOnTop: true
+};
+
+    // Flash messages
+    @if(session('success'))
+    toastr.success(@json(session('success')), "BERHASIL 🎉");
+@endif
+
+@if(session('error'))
+    toastr.error(@json(session('error')), "GAGAL ❌");
+@endif
+
+@if(session('info'))
+    toastr.info(@json(session('info')), "INFO");
+@endif
+ 
+
+    // Validasi error global (opsional)
+   @if($errors->any())
+Swal.fire({
+    title: 'DATA BELUM LENGKAP',
+    text: 'Masih ada isian yang perlu diperbaiki.',
+    icon: 'warning',
+    confirmButtonText: 'PERBAIKI',
+    confirmButtonColor: '#059669',
+    background: '#ecfdf5',
+    color: '#064e3b',
+    customClass: {
+        popup: 'rounded-[2rem] shadow-2xl',
+        confirmButton: 'rounded-xl px-10 py-3 font-black uppercase text-xs'
+    }
+});
+@endif
+
+</script>
+
+@stack('scripts')
+
+</body>
 </html>
